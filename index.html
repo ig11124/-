@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мои машины — артикулы запчастей</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b36;--accent:#4da3ff;--muted:#8b94a7;--danger:#ff7b72}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#e6e9f0}
+  header{position:sticky;top:0;z-index:10;background:rgba(15,17,21,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 18px}
+  header h1{margin:0 0 2px;font-size:18px;letter-spacing:.3px}
+  header p{margin:0;font-size:13px;color:var(--muted)}
+  .bar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  #search{flex:1 1 260px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:inherit;padding:9px 12px;font-size:14px}
+  #search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--muted)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#0b1020}
+  main{max-width:1080px;margin:22px auto;padding:0 16px}
+  .count{font-size:13px;color:var(--muted);margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#1b1f2a;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  .oem{font-family:"SFMono-Regular",Consolas,monospace;font-weight:600;color:#ffd166;word-break:break-all}
+  .analogs{color:#b9c2d2}
+  .note{color:var(--muted);font-size:13px}
+  .node{white-space:nowrap}
+  .badge{display:inline-block;background:#222836;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--muted);margin-left:6px}
+  .empty{text-align:center;color:var(--muted);padding:48px 16px;font-size:15px}
+  footer{max-width:1080px;margin:28px auto 40px;padding:0 16px;font-size:13px;color:var(--muted);line-height:1.6}
+  code{background:#1b1f2a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:#ffd166}
+  @media print{header{position:static};.bar{display:none}body{background:#fff;color:#000}table{background:#fff}th{background:#eee;color:#000}.oem{color:#b00}.note,.muted{color:#444}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Мои машины</h1>
+  <p>Ford Focus II рестайлинг · 2008–2011 · 1.8 Duratec HE (QQDB), 125 л.с. · МКПП</p>
+  <div class="bar">
+    <input id="search" type="text" placeholder="Поиск: артикул, деталь, производитель…">
+    <button class="chip active" data-node="all">Все</button>
+    <button class="chip" data-node="ТО — фильтры">Фильтры</button>
+    <button class="chip" data-node="Зажигание">Зажигание</button>
+    <button class="chip" data-node="ГРМ и охлаждение">ГРМ / охлаждение</button>
+    <button class="chip" data-node="Тормоза">Тормоза</button>
+    <button class="chip" data-node="Жидкости">Жидкости</button>
+  </div>
+</header>
+<main>
+  <div class="count" id="count"></div>
+  <table>
+    <thead><tr><th>Узел</th><th>Деталь</th><th>Оригинал (артикул)</th><th>Аналоги</th><th>Примечание</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">Ничего не найдено — попробуй другой запрос.</div>
+</main>
+<footer>
+  <b>Как добавить свои данные:</b> открой файл в блокноте, найди массив <code>PARTS</code> в начале скрипта и добавь строки по образцу.
+  Поля: <code>node</code> — узел (кнопки фильтра выше), <code>item</code> — название детали, <code>oem</code> — оригинал,
+  <code>analogs</code> — аналоги через запятую, <code>note</code> — примечание. Машину можно переименовать в теге &lt;title&gt; и в шапке.
+  Номера сверены по открытым каталогам и расходятся между источниками (особенно масляный фильтр: 1487383 / 5015485 / 2468342) —
+  перед заказом проверяй артикул по VIN на сайте продавца. Сайт локальный, работает без интернета.
+</footer>
+<script>
+var PARTS = [{"node": "ТО — фильтры", "item": "Масляный фильтр", "oem": "1487383 / 1487404", "analogs": "MANN W 7015, MAHLE OC 1063, Filtron OP 532/2, JS Asakashi C114J", "note": "1.8 Duratec. В других каталогах оригинал — 5015485 или новый номер 2468342 (старый 1751529 снят). Сверяй по VIN."}, {"node": "ТО — фильтры", "item": "Воздушный фильтр", "oem": "1848220", "analogs": "Filtron OP 629/1, Hengst H315W", "note": "Рестайл (с 12.2007), «бочонок». Дорестайл 2003–04.2007 — квадратный 1232496."}, {"node": "ТО — фильтры", "item": "Салонный фильтр", "oem": "1354952 (пыльца) / 1354953 (уголь)", "analogs": "Filtron K1150 / K1150A, MANN CU 2440, Bosch 1 987 432 113", "note": "Замена каждые 20 тыс. км, тяжёлые условия — в 1,5–2 раза чаще."}, {"node": "ТО — фильтры", "item": "Топливный фильтр", "oem": "отдельного нет — модуль бензонасоса в сборе 1602781", "analogs": "Bosch 0 986 580 95… (модуль в сборе)", "note": "У бензиновых моторов фильтр тонкой очистки стоит в баке, отдельно не поставляется."}, {"node": "Зажигание", "item": "Свечи зажигания (4 шт.)", "oem": "уточни по VIN (двигатель QQDB, 1.8 Duratec HE)", "analogs": "по каталогу NGK/Denso под 1.8 Duratec", "note": "Точный номер оригинала в найденных каталогах не подтверждён — не выдумываю. Для 1.4/1.6 — 1362012, для 2.0 — 1315691 (не путать)."}, {"node": "ГРМ и охлаждение", "item": "Привод ГРМ", "oem": "цепь (не ремень)", "analogs": "—", "note": "У 1.8 и 2.0 Duratec HE привод ГРМ цепной. Ремень 1672144/2045356 — только для 1.4/1.6."}, {"node": "ГРМ и охлаждение", "item": "Антифриз (1 л)", "oem": "1336797", "analogs": "Motorcraft (по допуску Ford)", "note": "Объём системы 1.8 — по руководству, заливай по допуску Ford WSS-M97B44-D."}, {"node": "Тормоза", "item": "Колодки передние (комплект)", "oem": "1321517 (КОМФОРТ, ATE) / 1753844, 1464435 (Motorcraft)", "analogs": "ATE 13.0460-7193.2, Ferodo FDB1594, Bosch 0 986 424 794, Textar 23723 01, Brembo P 24 061", "note": "Одни на все моторы и обе версии (до/после рестайлинга 2008). Ходят 30–40 тыс. км."}, {"node": "Тормоза", "item": "Колодки задние (комплект)", "oem": "дисковые: 1360254 (ATE) / 1753860 (Motorcraft); барабанные: 1385735", "analogs": "ATE 13.0460-7195.2, Ferodo (от FF3): 1805813 / 1809458", "note": "Сзади зависит от комплектации: диски (русская сборка — 265 мм) или барабаны. Колодки несовместимы — смотри, что стоит."}, {"node": "Тормоза", "item": "Тормозные диски задние (рестайл 2008–2011)", "oem": "по VIN", "analogs": "ATE 24.0111-0155.1, Brembo 08.A029.21, TRW DF4372, Brembo SD5307, Bosch BD5282", "note": "Диаметр зависит от системы: 265 мм у русской сборки."}, {"node": "Жидкости", "item": "Тормозная жидкость (1 л)", "oem": "1135517", "analogs": "DOT 4 любого бренда с допуском Ford", "note": "Замена раз в 2 года."}, {"node": "Жидкости", "item": "Моторное масло 5W-30", "oem": "— (допуск Ford WSS-M2C913-B/C)", "analogs": "любое 5W-30 по допуску", "note": "Объём 1.8 Duratec с фильтром — 4,25 л; канистры 4 л не хватает."}];
+var node = 'all', q = '';
+function render(){
+  var rows = document.getElementById('rows'), empty = document.getElementById('empty');
+  rows.innerHTML = '';
+  var list = PARTS.filter(function(p){ return (node === 'all' || p.node === node) && (q === '' ||
+    (p.item + ' ' + p.oem + ' ' + p.analogs + ' ' + p.note).toLowerCase().indexOf(q) !== -1); });
+  document.getElementById('count').textContent = list.length + ' позиций' + (q ? ' по запросу «' + q + '»' : '');
+  list.forEach(function(p){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="node">' + esc(p.node) + '</td>' +
+      '<td><b>' + esc(p.item) + '</b></td>' +
+      '<td class="oem">' + esc(p.oem) + '</td>' +
+      '<td class="analogs">' + esc(p.analogs) + '</td>' +
+      '<td class="note">' + esc(p.note) + '</td>';
+    rows.appendChild(tr);
+  });
+  empty.style.display = list.length ? 'none' : 'block';
+  rows.parentElement.style.display = list.length ? '' : 'none';
+}
+function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+document.getElementById('search').addEventListener('input', function(e){ q = e.target.value.trim().toLowerCase(); render(); });
+document.querySelectorAll('.chip').forEach(function(b){ b.addEventListener('click', function(){
+  document.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('active'); });
+  b.classList.add('active'); node = b.dataset.node; render();
+}); });
+render();
+</script>
+</body>
+</html>
